@@ -1,4 +1,4 @@
-edition,brand,maker,status,program,form,strength,supply_days,pack_quantity,offer_type,price_usd,per,valid_through,conditions,source_url,checked_date,ledger_id
+edition,check_date,brand,manufacturer,program,form,strength,supply_length,pack_quantity,price_usd,offer_type,offer_end_date,source_url,status,notes
 2026-12,Zepbound,Eli Lilly,listed,LillyDirect self-pay,KwikPen,2.5 mg,28,1 KwikPen,regular,299,"month (28 days, 1 KwikPen)",,Pen needle purchase required,https://www.lilly.com/lillydirect/zepbound,2026-12-10,zepbound-lillydirect-kwikpen-2.5mg
 2026-12,Zepbound,Eli Lilly,listed,LillyDirect self-pay,KwikPen,5 mg,28,1 KwikPen,regular,399,"month (28 days, 1 KwikPen)",,Pen needle purchase required,https://www.lilly.com/lillydirect/zepbound,2026-12-10,zepbound-lillydirect-kwikpen-5mg
 2026-12,Zepbound,Eli Lilly,listed,LillyDirect self-pay,KwikPen,"7.5 mg, 10 mg, 12.5 mg, 15 mg",28,1 KwikPen,conditional,449,"month (28 days, 1 KwikPen)",,Only if you refill within 45 days; otherwise the regular price applies.,https://www.lilly.com/lillydirect/zepbound,2026-12-10,zepbound-lillydirect-kwikpen-7.5-15mg
