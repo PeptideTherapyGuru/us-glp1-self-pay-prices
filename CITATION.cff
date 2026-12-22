@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite both the repository and the underlying dated report."
+title: "U.S. GLP-1 Manufacturer Self-Pay Price Dataset"
+type: dataset
+authors:
+  - name: "PeptideTherapy.guru"
+repository-code: "__"
+url: "https://peptidetherapy.guru/reports/glp-1-prices/2026-12/"
+date-released: "2026-12-10"
+license: "MIT"
+keywords:
+  - glp-1
+  - drug-pricing
+  - healthcare-data
+  - open-data
+  - self-pay
+preferred-citation:
+  type: report
+  title: "US GLP-1 self-pay price report, December 2026."
+  authors:
+    - name: "PeptideTherapy.guru"
+  year: 2026
+  url: "https://peptidetherapy.guru/reports/glp-1-prices/2026-12/"
