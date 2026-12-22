@@ -1,0 +1,25 @@
+name: Validate GLP-1 Data
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check for duplicate package keys
+        run: python scripts/check_duplicates.py data/latest.csv
+
+      - name: Validate dataset rules
+        run: python scripts/validate_data.py data/latest.csv
