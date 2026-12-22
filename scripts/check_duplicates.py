@@ -1,62 +1,125 @@
 import csv
 import sys
-from pathlib import Path
+from collections import defaultdict
 
-KEY_FIELDS = [
+
+KEY_COLUMNS = [
     "brand",
     "program",
     "form",
     "strength",
-    "supply_length",
+    "supply_days",
     "pack_quantity",
     "offer_type",
 ]
 
 
-def build_package_key(row: dict) -> tuple:
-    return tuple((row.get(field) or "").strip() for field in KEY_FIELDS)
+def normalize(value):
+    return (value or "").strip().lower()
 
 
-def main() -> int:
+def fail(message):
+    print(f"FAIL: {message}")
+    sys.exit(1)
+
+
+def main():
     if len(sys.argv) != 2:
-        print("Usage: python scripts/check_duplicates.py <path-to-csv>", file=sys.stderr)
-        return 1
+        fail(
+            "Usage: python "
+            "scripts/check_duplicates.py <csv-file>"
+        )
 
-    csv_path = Path(sys.argv[1])
-    if not csv_path.exists():
-        print(f"Error: file not found: {csv_path}", file=sys.stderr)
-        return 1
+    path = sys.argv[1]
 
-    seen: dict[tuple, list[tuple[int, dict]]] = {}
+    with open(
+        path,
+        newline="",
+        encoding="utf-8-sig"
+    ) as f:
+        reader = csv.DictReader(f)
 
-    with csv_path.open(mode="r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        missing_cols = [col for col in KEY_FIELDS if col not in (reader.fieldnames or [])]
-        if missing_cols:
-            print(f"Error: missing required columns: {', '.join(missing_cols)}", file=sys.stderr)
-            return 1
+        if reader.fieldnames is None:
+            fail("CSV has no header row.")
 
-        for row_num, row in enumerate(reader, start=2):
-            key = build_package_key(row)
-            seen.setdefault(key, []).append((row_num, row))
+        missing = [
+            column
+            for column in KEY_COLUMNS
+            if column not in reader.fieldnames
+        ]
 
-    duplicates = {key: entries for key, entries in seen.items() if len(entries) > 1}
+        if missing:
+            fail(
+                "Missing required columns: "
+                + ", ".join(missing)
+            )
+
+        rows = list(reader)
+
+    groups = defaultdict(list)
+
+    for row_num, row in enumerate(
+        rows,
+        start=2
+    ):
+        key = tuple(
+            normalize(row[column])
+            for column in KEY_COLUMNS
+        )
+
+        groups[key].append(
+            (row_num, row)
+        )
+
+    duplicates = {
+        key: items
+        for key, items in groups.items()
+        if len(items) > 1
+    }
 
     if duplicates:
-        print(f"FAIL: Found {len(duplicates)} duplicate package key(s) in {csv_path}:", file=sys.stderr)
-        for key, entries in duplicates.items():
-            print(f"\nPackage key: {' | '.join(key)}", file=sys.stderr)
-            for row_num, row in entries:
-                print(
-                    f"  Row {row_num}: brand={row.get('brand')} | program={row.get('program')} | "
-                    f"status={row.get('status')} | price_usd={row.get('price_usd')}",
-                    file=sys.stderr,
-                )
-        return 1
+        print(
+            f"FAIL: Found "
+            f"{len(duplicates)} duplicate "
+            f"package key(s) in {path}:"
+        )
 
-    print(f"PASS: No duplicate package keys found in {csv_path}.")
-    return 0
+        for key, items in duplicates.items():
+            print("\nPackage key:")
+
+            for column, value in zip(
+                KEY_COLUMNS,
+                key
+            ):
+                print(
+                    f"  {column}: "
+                    f"{value or '(blank)'}"
+                )
+
+            for row_num, row in items:
+                print(
+                    f"  Row {row_num}: "
+                    f"brand={row['brand']} | "
+                    f"price_usd={row['price_usd']} | "
+                    f"ledger_id={row['ledger_id']}"
+                )
+
+        sys.exit(1)
+
+    print(
+        f"PASS: No duplicate package keys "
+        f"found in {path}"
+    )
+
+    print(
+        f"  Rows checked: {len(rows)}"
+    )
+
+    print(
+        "  Package key: "
+        + " + ".join(KEY_COLUMNS)
+    )
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
